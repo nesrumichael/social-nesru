@@ -1,0 +1,14 @@
+{
+  "name": "NESRU MICHAEL Social Network",
+  "short_name": "NESRU MICHAEL",
+  "description": "Connect the world. Share your moments.",
+  "lang": "om-ET",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f7fc",
+  "theme_color": "#1769e0",
+  "icons": [
+    {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}

@@ -1,0 +1,70 @@
+name: Build NESRU MICHAEL Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      web_url:
+        description: 'Deployed HTTPS website URL (for example https://your-site.example)'
+        required: true
+        type: string
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Configure deployed website URL
+        working-directory: mobile
+        env:
+          WEB_URL: ${{ inputs.web_url }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib
+          p = pathlib.Path('lib/main.dart')
+          s = p.read_text()
+          url = os.environ['WEB_URL'].strip().rstrip('/')
+          if not url.startswith('https://'):
+              raise SystemExit('Please provide a valid HTTPS website URL.')
+          s = s.replace("https://YOUR_DEPLOYED_WEB_APP_URL", url)
+          p.write_text(s)
+          PY
+
+      - name: Generate Android project files
+        working-directory: mobile
+        run: flutter create --platforms=android --org com.nesrumichael .
+
+      - name: Ensure Android internet permission
+        working-directory: mobile
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          permission = '<uses-permission android:name="android.permission.INTERNET" />'
+          if permission not in s:
+              s = s.replace('<manifest', '<manifest', 1)
+              pos = s.find('>') + 1
+              s = s[:pos] + '\n    ' + permission + s[pos:]
+              p.write_text(s)
+          PY
+
+      - name: Build release APK
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nesru-michael-android-apk
+          path: mobile/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14

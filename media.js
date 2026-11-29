@@ -1,0 +1,11 @@
+import {Router} from 'express';
+import multer from 'multer';
+import path from 'node:path';
+import fs from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {requireAuth} from '../middleware.js';
+const r=Router();const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../uploads');fs.mkdirSync(root,{recursive:true});
+const allowed=new Set(['image/jpeg','image/png','image/webp','image/gif']);
+const upload=multer({storage:multer.diskStorage({destination:(_req,_file,cb)=>cb(null,root),filename:(_req,file,cb)=>cb(null,`${Date.now()}-${Math.random().toString(36).slice(2)}${path.extname(file.originalname).toLowerCase()}`)}),limits:{fileSize:8*1024*1024},fileFilter:(_req,file,cb)=>cb(null,allowed.has(file.mimetype))});
+r.post('/',requireAuth,(req,res)=>upload.single('file')(req,res,err=>{if(err)return res.status(400).json({error:err.code==='LIMIT_FILE_SIZE'?'Image must be 8 MB or smaller':err.message||'Upload failed'});if(!req.file)return res.status(400).json({error:'Choose a JPG, PNG, WEBP or GIF image'});const base=process.env.PUBLIC_API_URL||`${req.protocol}://${req.get('host')}`;res.status(201).json({url:`${base}/uploads/${req.file.filename}`,filename:req.file.filename});}));
+export default r;
