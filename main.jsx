@@ -8,7 +8,9 @@ import {
 } from 'lucide-react';
 import './style.css';
 
-// Backend URL: production URL kee asitti galchi
+// const API =
+  import.meta.env.VITE_API_URL ||
+  'https://social-nesru-production-678a6d1e.up.railway.app/api';
 const API = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
 
 function App() {
