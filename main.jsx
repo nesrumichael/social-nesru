@@ -8,9 +8,9 @@ import {
 } from 'lucide-react';
 import './style.css';
 
-// const API =
+const API =
   import.meta.env.VITE_API_URL ||
-  'https://social-nesru-production-678a6d1e.up.railway.app/api';
+  'https://social-nesru-production-cde7f342.up.railway.app/api';
 const API = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
 
 function App() {
